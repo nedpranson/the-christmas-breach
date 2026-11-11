@@ -1,0 +1,36 @@
+package level
+
+import "github.com/nedpranson/the-christmas-breach/templates/base"
+import "fmt"
+
+type LevelProps struct {
+    Stage int
+    Story string
+}
+
+templ Level(props LevelProps) {
+    @base.Layout(base.LayoutProps{
+        Title: fmt.Sprintf("Stage %d - The Christmas Breach", props.Stage),
+    }) {
+        <pre class="whitespace-pre-wrap wrap-break-words">
+            { props.Story }
+        </pre>
+        <form method="POST" class="flex gap-4 py-4">
+            <label class="flex items-center before:mr-2 before:content-['['] after:ml-2 after:content-[']']">
+                <input
+                    type="text"
+                    name="answer"
+                    placeholder="Answer"
+                    class="outline-none"
+                    required
+                />
+            </label>
+            <button
+                type="submit"
+                class="cursor-pointer text-primary outline-none hover:text-selection-primary focus:text-selection-primary"
+            >
+                [ Submit ]
+            </button>
+        </form>
+    }
+}

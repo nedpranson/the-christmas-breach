@@ -15,6 +15,7 @@ import (
 	"github.com/nedpranson/the-christmas-breach/core/public"
 	"github.com/nedpranson/the-christmas-breach/handlers/auth"
 	"github.com/nedpranson/the-christmas-breach/handlers/home"
+	"github.com/nedpranson/the-christmas-breach/handlers/level"
 )
 
 func main() {
@@ -48,12 +49,12 @@ func run() int {
 	mux.HandleFunc("GET /{$}", home.Home)
 	mux.HandleFunc("GET /log-in", auth.LogIn)
 	mux.HandleFunc("GET /sign-up", auth.SignUp)
+	mux.HandleFunc("GET /level/{id}", level.Level)
 
 	mux.HandleFunc("POST /log-in", auth.LogInPost)
-
 	mux.HandleFunc("POST /sign-up", auth.SignUpPost)
-
 	mux.HandleFunc("POST /log-out", auth.LogOutPost)
+	mux.HandleFunc("POST /level/{id}", level.LevelPost)
 
 	srv := &http.Server{
 		Addr:    ":8080",
