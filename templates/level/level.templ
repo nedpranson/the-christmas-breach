@@ -4,33 +4,46 @@ import "github.com/nedpranson/the-christmas-breach/templates/base"
 import "fmt"
 
 type LevelProps struct {
-    Stage int
-    Story string
+    Stage    int
+    Story    string
+    Error    string
+    Feedback string
 }
 
 templ Level(props LevelProps) {
     @base.Layout(base.LayoutProps{
         Title: fmt.Sprintf("Stage %d - The Christmas Breach", props.Stage),
+        Class: "pb-4 space-y-4",
     }) {
         <pre class="whitespace-pre-wrap wrap-break-words">
             { props.Story }
         </pre>
-        <form method="POST" class="flex gap-4 py-4">
-            <label class="flex items-center before:mr-2 before:content-['['] after:ml-2 after:content-[']']">
-                <input
-                    type="text"
-                    name="answer"
-                    placeholder="Answer"
-                    class="outline-none"
-                    required
-                />
-            </label>
-            <button
-                type="submit"
-                class="cursor-pointer text-primary outline-none hover:text-selection-primary focus:text-selection-primary"
-            >
-                [ Submit ]
-            </button>
+        <form method="POST" action="#feedback" class="group">
+            <div class="flex gap-4">
+                <label class="flex items-center before:mr-2 before:content-['['] after:ml-2 after:content-[']']">
+                    <input
+                        type="text"
+                        name="answer"
+                        placeholder="Answer"
+                        class="outline-none"
+                        required
+                    />
+                </label>
+                <button
+                    type="submit"
+                    class="cursor-pointer text-primary outline-none hover:text-selection-primary focus:text-selection-primary"
+                >
+                    [ Submit ]
+                </button>
+            </div>
+            if props.Error != "" {
+                <p class="hidden mt-2 text-[#ea6962] group-has-placeholder-shown:block">[!] { props.Error }</p>
+            }
         </form>
+        if props.Feedback != "" {
+            <pre id="feedback" class="whitespace-pre-wrap wrap-break-words">
+                { props.Feedback }
+            </pre>
+        }
     }
 }

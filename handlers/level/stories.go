@@ -1,6 +1,6 @@
 package level
 
-const story1 = `--- Stage 1: The Cookie Jar ---
+const story1 = `--- Layer 1: The Cookie Jar ---
 
 December 24th, 02:14 AM.
 
@@ -8,7 +8,7 @@ Santa Claus has gone fully automated. Gone are the days of manual wooden toy ass
 
 But two hours ago, everything went silent.
 
-A mysterious threat actor successfully compromised the North Pole Internal Network. They’ve locked the Master Delivery Schedule, wiped the elf directory, hijacked Santa's automated sleigh, and left behind a ransom note demanding 500,000 Bitcoin—or Christmas is canceled permanently.
+A mysterious threat actor successfully compromised the North Pole Internal Network. They’ve locked the Master Delivery Schedule, wiped the elf directory, hijacked Santa's automated sleigh, and left behind a ransom note demanding 500,000 Bitcoin or Christmas is canceled permanently.
 
 With the Head Elf of Cybersecurity currently locking himself in a supply closet and panicking in a pile of tinsel, emergency protocol "S.O.S. (Save Our Sleigh)" has been activated. You are the North Pole's absolute last line of defense.
 

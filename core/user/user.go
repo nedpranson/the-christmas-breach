@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
+	"crypto/subtle"
 	"database/sql"
 	"encoding/binary"
 	"encoding/hex"
@@ -136,18 +137,45 @@ func (u *User) CreateSesion(ctx context.Context) (db.Session, error) {
 	return session, nil
 }
 
-func (u *User) IsLevelCompleted(level uint8) bool {
-	return (u.CompletedLevels & 0x3FF & (1 << (level - 1))) == 1
+func (u *User) IsLevelCompleted(level int) bool {
+	if level < 1 || level > 10 {
+		return false
+	}
+
+	return (u.CompletedLevels & uint16(1<<(level-1))) != 0
 }
 
-func (u *User) GenerateLevelPassword(level uint8) string {
+func (u *User) GenerateLevelPassword(level int) string {
 	var key [8]byte
 	binary.LittleEndian.PutUint64(key[:], uint64(u.Seed))
 
 	mac := hmac.New(sha256.New, key[:])
-	mac.Write([]byte{level})
+	mac.Write([]byte{byte(level)})
 
 	return hex.EncodeToString(mac.Sum(nil))
+}
+
+func (u *User) SolveLevel(ctx context.Context, level int, password string) error {
+	if level < 1 || level > 10 {
+		return ErrInvalidLevel
+	}
+
+	expected := u.GenerateLevelPassword(level)
+	if subtle.ConstantTimeCompare([]byte(expected), []byte(password)) != 1 {
+		return ErrInvalidLevelPassword
+	}
+
+	completedLevels, err := db.GetQueries().CompleteLevel(ctx, db.CompleteLevelParams{
+		Mask: int64(1 << (level - 1)),
+		ID:   u.ID,
+	})
+	if err != nil {
+		return err
+	}
+
+	u.CompletedLevels = uint16(completedLevels)
+
+	return nil
 }
 
 func ValidateUsername(username string) error {

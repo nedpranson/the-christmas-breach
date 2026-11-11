@@ -9,6 +9,25 @@ import (
 	"context"
 )
 
+const completeLevel = `-- name: CompleteLevel :one
+UPDATE users
+SET completed_levels = completed_levels | ?1
+WHERE id = ?2
+RETURNING completed_levels
+`
+
+type CompleteLevelParams struct {
+	Mask int64
+	ID   int64
+}
+
+func (q *Queries) CompleteLevel(ctx context.Context, arg CompleteLevelParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, completeLevel, arg.Mask, arg.ID)
+	var completed_levels int64
+	err := row.Scan(&completed_levels)
+	return completed_levels, err
+}
+
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (username, password_hash, seed)
 VALUES (?, ?, ?)
