@@ -81,7 +81,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
 			Stage: id,
 			Story: story,
-			Feedback: "That's not the right answer. If you're stuck, ...",
+			Feedback: fmt.Sprintf("That's not the right answer. If you're stuck, %s", hints[id - 1]),
 		}), r.Context())
 		return
 	}
