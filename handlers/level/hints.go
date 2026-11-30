@@ -20,7 +20,8 @@ const hint9 = `there's no need to run that polka-blasting trap -- drop optimize_
 
 const hint10 = `check if the strings look frozen and the imports look weirdly empty -- if so, the binary is bundled up in a packer like UPX. Unpack it first, open it in a decompiler, and check for anti-debug tricks or XOR loops guarding the final kill-switch.`
 
-var hints = [10]string{
+var hints = [11]string{
+	"",
 	hint1, hint2, hint3, hint4, hint5,
 	hint6, hint7, hint8, hint9, hint10,
 }

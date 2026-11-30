@@ -28,25 +28,18 @@ func Level(w http.ResponseWriter, r *http.Request) {
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
 			Stage: id,
-			Story: stories[id - 1],
+			Story: stories[id],
 		}), r.Context())
+		return
 	}
 
-	fmt.Println(u.IsLevelCompleted(id))
-
-	pass := u.GenerateLevelPassword(id)
-
-	http.SetCookie(w, &http.Cookie{
-		Name: "santas_secret_cookie",
-		Value: pass,
-		HttpOnly: true,
-		Secure: false, // tood: enable later
-		SameSite: http.SameSiteLaxMode,
-	})
+	if prep, ok := preps[id]; ok {
+		prep(w, r, u.GenerateLevelPassword(id))
+	}
 
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
 		Stage: id,
-		Story: stories[id - 1],
+		Story: stories[id],
 	}), r.Context())
 }
 
@@ -64,7 +57,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	anwser := r.FormValue("answer")
-	story := stories[id - 1]
+	story := stories[id]
 
 	u := user.FromContext(r.Context())
 	if u == nil {
@@ -81,7 +74,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
 			Stage: id,
 			Story: story,
-			Feedback: fmt.Sprintf("That's not the right answer. If you're stuck, %s", hints[id - 1]),
+			Feedback: fmt.Sprintf("That's not the right answer. If you're stuck, %s", hints[id]),
 		}), r.Context())
 		return
 	}
