@@ -13,13 +13,14 @@ import (
 )
 
 func Level(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(r.PathValue("id")) 
+	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		view.Error(w, base_templ.ErrorNotFound(), r.Context(), http.StatusNotFound)
 		return
 	}
 
-	if id < 1 || id > 10 {
+	lvl, ok := levels[id]
+	if !ok {
 		view.Error(w, base_templ.ErrorNotFound(), r.Context(), http.StatusNotFound)
 		return
 	}
@@ -28,21 +29,20 @@ func Level(w http.ResponseWriter, r *http.Request) {
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
 			Stage: id,
-			Story: stories[id],
+			Story: lvl.story,
 		}), r.Context())
 		return
 	}
 
-	if prep, ok := preps[id]; ok {
-		prep(w, r, u.GenerateLevelPassword(id))
+	if lvl.prep != nil {
+		lvl.prep(w, r, u.GenerateLevelPassword(id))
 	}
 
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
 		Stage: id,
-		Story: stories[id],
+		Story: lvl.story,
 	}), r.Context())
 }
-
 
 func LevelPost(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
@@ -51,19 +51,19 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if id < 1 || id > 10 {
+	lvl, ok := levels[id]
+	if !ok {
 		view.Error(w, base_templ.ErrorNotFound(), r.Context(), http.StatusNotFound)
 		return
 	}
 
 	anwser := r.FormValue("answer")
-	story := stories[id]
 
 	u := user.FromContext(r.Context())
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
 			Stage: id,
-			Story: story,
+			Story: lvl.story,
 		}), r.Context())
 		return
 	}
@@ -72,9 +72,9 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 
 	if err == user.ErrInvalidLevelPassword {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage: id,
-			Story: story,
-			Feedback: fmt.Sprintf("That's not the right answer. If you're stuck, %s", hints[id]),
+			Stage:    id,
+			Story:    lvl.story,
+			Feedback: fmt.Sprintf("That's not the right answer. If you're stuck, %s", lvl.hint),
 		}), r.Context())
 		return
 	}
@@ -83,15 +83,15 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 		slog.Error("user::SolveLevel failed", "err", err, "user", u)
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
 			Stage: id,
-			Story: story,
+			Story: lvl.story,
 			Error: "Something broke on our end. Please try again later.",
 		}), r.Context())
 		return
 	}
 
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
-		Stage: id,
-		Story: story,
+		Stage:    id,
+		Story:    lvl.story,
 		Feedback: "That’s the right answer! You’ve peeled back another layer of the attackers’ defenses. [Continue to Layer Two](/level/2)",
 	}), r.Context())
 }

@@ -85,9 +85,3 @@ December 24th, 11:42 PM.
 Eighteen minutes to midnight. Out on the tarmac, Santa's automated sleigh is hovering three feet off the snow making dial-up modem noises while eight very confused reindeer wait in hi-vis safety vests.
 
 This is it: the master ransomware binary holding the sleigh and the Master Delivery Schedule hostage. The attackers packed the executable tight and threw in anti-debugging tricks to keep everyone guessing. Every elf on the runway is crossing their mittens -- if anyone can unpack this digital beast, slip past its evasion checks, and reach the emergency kill-switch in time for Christmas, it's you.`
-
-var stories = [11]string{
-	"",
-	story1, story2, story3, story4, story5,
-	story6, story7, story8, story9, story10,
-}

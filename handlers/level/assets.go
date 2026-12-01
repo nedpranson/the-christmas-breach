@@ -23,11 +23,6 @@ type levelAsset struct {
 	offset      int
 }
 
-var assets = map[int]levelAsset{
-	5: {name: "workshop_remodel.jpg", contentType: "image/jpeg", data: workshopRemodel, offset: 0x172},
-	6: {name: "packet_snowstorm.pcapng", contentType: "application/vnd.tcpdump.pcap", data: packetSnowstorm, offset: 0x2ECF9},
-}
-
 func Asset(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
@@ -35,8 +30,18 @@ func Asset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	asset, ok := assets[id]
-	if !ok || r.PathValue("file") != asset.name {
+	lvl, ok := levels[id]
+	if !ok {
+		view.Error(w, base_templ.ErrorNotFound(), r.Context(), http.StatusNotFound)
+		return
+	}
+
+	if lvl.asset == nil {
+		view.Error(w, base_templ.ErrorNotFound(), r.Context(), http.StatusNotFound)
+		return
+	}
+
+	if r.PathValue("file") != lvl.asset.name {
 		view.Error(w, base_templ.ErrorNotFound(), r.Context(), http.StatusNotFound)
 		return
 	}
@@ -49,9 +54,9 @@ func Asset(w http.ResponseWriter, r *http.Request) {
 
 	pass := u.GenerateLevelPassword(id)
 
-	w.Header().Set("Content-Type", asset.contentType)
-	w.Header().Set("Content-Length", strconv.Itoa(len(asset.data)))
-	w.Write(asset.data[:asset.offset])
+	w.Header().Set("Content-Type", lvl.asset.contentType)
+	w.Header().Set("Content-Length", strconv.Itoa(len(lvl.asset.data)))
+	w.Write(lvl.asset.data[:lvl.asset.offset])
 	w.Write([]byte(pass))
-	w.Write(asset.data[asset.offset+64:])
+	w.Write(lvl.asset.data[lvl.asset.offset+64:])
 }

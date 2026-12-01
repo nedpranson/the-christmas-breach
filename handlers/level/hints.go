@@ -19,9 +19,3 @@ const hint8 = `remember the elves' eggnog-fueled RSA key used a tiny modulus N. 
 const hint9 = `there's no need to run that polka-blasting trap -- drop optimize_toys.exe into Ghidra, Cutter, or IDA, find the main function, and watch what stored secret it compares against.`
 
 const hint10 = `check if the strings look frozen and the imports look weirdly empty -- if so, the binary is bundled up in a packer like UPX. Unpack it first, open it in a decompiler, and check for anti-debug tricks or XOR loops guarding the final kill-switch.`
-
-var hints = [11]string{
-	"",
-	hint1, hint2, hint3, hint4, hint5,
-	hint6, hint7, hint8, hint9, hint10,
-}
