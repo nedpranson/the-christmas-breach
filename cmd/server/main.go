@@ -50,6 +50,7 @@ func run() int {
 	mux.HandleFunc("GET /log-in", auth.LogIn)
 	mux.HandleFunc("GET /sign-up", auth.SignUp)
 	mux.HandleFunc("GET /level/{id}", level.Level)
+	mux.HandleFunc("GET /level/{id}/{file}", level.Asset)
 
 	mux.HandleFunc("POST /log-in", auth.LogInPost)
 	mux.HandleFunc("POST /sign-up", auth.SignUpPost)
