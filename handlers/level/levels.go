@@ -13,7 +13,15 @@ var levels = map[int]level{
 	1: {
 		story: story1,
 		hint:  hint1,
-		prep:  prepLevel1,
+		prep: func(w http.ResponseWriter, r *http.Request, pass string) {
+			http.SetCookie(w, &http.Cookie{
+				Name:     "santas_secret_cookie",
+				Value:    pass,
+				HttpOnly: true,
+				Secure:   false, // todo: enable later
+				SameSite: http.SameSiteLaxMode,
+			})
+		},
 	},
 	2: {
 		story: story2,
