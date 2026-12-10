@@ -28,7 +28,7 @@ type User struct {
 
 type CreateUserParams struct {
 	Username string
-	Pasword  string
+	Password string
 }
 
 const (
@@ -42,7 +42,7 @@ func Create(ctx context.Context, p *CreateUserParams) (*User, error) {
 	}
 
 	seed := binary.LittleEndian.Uint64(util.CryptoRandomBytes(8))
-	hash, err := bcrypt.GenerateFromPassword([]byte(p.Pasword), bcrypt.DefaultCost)
+	hash, err := bcrypt.GenerateFromPassword([]byte(p.Password), bcrypt.DefaultCost)
 
 	if err != nil {
 		return nil, err
@@ -120,7 +120,7 @@ func FromSession(ctx context.Context, session string) (*User, error) {
 	}, nil
 }
 
-func (u *User) CreateSesion(ctx context.Context) (db.Session, error) {
+func (u *User) CreateSession(ctx context.Context) (db.Session, error) {
 	bytes := util.CryptoRandomBytes(32)
 	token := hex.EncodeToString(bytes)
 

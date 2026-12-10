@@ -64,7 +64,7 @@ func SignUpPost(w http.ResponseWriter, r *http.Request) {
 
 	u, err := user.Create(r.Context(), &user.CreateUserParams{
 		Username: username,
-		Pasword:  password,
+		Password: password,
 	})
 
 	if err == user.ErrInvalidUsername {
@@ -95,10 +95,10 @@ func SignUpPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	session, err := u.CreateSesion(r.Context())
+	session, err := u.CreateSession(r.Context())
 	if err != nil {
 		// todo: notify that account was created just we could not login
-		slog.Error("user::Create failed", "err", err)
+		slog.Error("user::CreateSession failed", "err", err)
 		view.Error(w, auth_templ.SignUp(auth_templ.SignUpProps{
 			Username:     username,
 			StayLoggedIn: persistent,

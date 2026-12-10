@@ -24,7 +24,7 @@ func Open() (*sql.DB, error) {
 	dsn := "file:" + Path + "?_journal_mode=WAL&_busy_timeout=5000&_foreign_keys=1"
 	conn, err := sql.Open("sqlite3", dsn)
 	if err != nil {
-		return nil, err 
+		return nil, err
 	}
 
 	if err := conn.Ping(); err != nil {
@@ -41,14 +41,14 @@ func Migrate(conn *sql.DB) error {
 		return err
 	}
 
-	drv, err := migrate_sqlite .WithInstance(conn, &migrate_sqlite.Config{})
+	drv, err := migrate_sqlite.WithInstance(conn, &migrate_sqlite.Config{})
 	if err != nil {
 		return err
 	}
 
 	m, err := migrate.NewWithInstance("iofs", src, "sqlite3", drv)
 	if err != nil {
-		return err; 
+		return err
 	}
 
 	// Note: no m.Close(). It would close both the source and the database

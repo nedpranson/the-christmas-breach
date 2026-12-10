@@ -1,6 +1,6 @@
 package db
 
-var q* Queries
+var q *Queries
 
 func Init(db DBTX) {
 	q = New(db)

@@ -67,9 +67,9 @@ func LogInPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	session, err := u.CreateSesion(r.Context())
+	session, err := u.CreateSession(r.Context())
 	if err != nil {
-		slog.Error("user::CreateSesion failed", "err", err, "user", u)
+		slog.Error("user::CreateSession failed", "err", err, "user", u)
 		view.Error(w, auth_templ.LogIn(auth_templ.LogInProps{
 			Username:     username,
 			StayLoggedIn: persistent,

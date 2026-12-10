@@ -36,7 +36,7 @@ func Level(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if lvl.prep != nil {
-		lvl.prep(w, r, u.GenerateLevelPassword(id))
+		lvl.prep(w, u.GenerateLevelPassword(id))
 	}
 
 	view.Render(w, level_templ.Level(level_templ.LevelProps{

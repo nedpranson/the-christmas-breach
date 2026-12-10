@@ -7,14 +7,14 @@ import (
 	"github.com/a-h/templ"
 )
 
-func Render(w http.ResponseWriter, base templ.Component, ctx context.Context) {
+func Render(w http.ResponseWriter, base templ.Component, ctx context.Context) error {
 	h := w.Header()
 
 	h.Set("Content-Type", "text/html; charset=utf-8")
-	base.Render(ctx, w)
+	return base.Render(ctx, w)
 }
 
-func Error(w http.ResponseWriter, base templ.Component, ctx context.Context, code int) {
+func Error(w http.ResponseWriter, base templ.Component, ctx context.Context, code int) error {
 	h := w.Header()
 
 	// Delete the Content-Length header, which might be for some other content.
@@ -28,5 +28,5 @@ func Error(w http.ResponseWriter, base templ.Component, ctx context.Context, cod
 	h.Set("Content-Type", "text/html; charset=utf-8")
 
 	w.WriteHeader(code)
-	base.Render(ctx, w)
+	return base.Render(ctx, w)
 }

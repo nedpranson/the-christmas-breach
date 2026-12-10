@@ -16,14 +16,14 @@ func LogOutPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.SetCookie(w, &http.Cookie{
-        Name:     core_auth.SessionCookie,
-        Value:    "",
-        Path:     "/",
-        MaxAge:   -1,
-        HttpOnly: true,
+		Name:     core_auth.SessionCookie,
+		Value:    "",
+		Path:     "/",
+		MaxAge:   -1,
+		HttpOnly: true,
 		Secure:   false, // TODO: use secure
-        SameSite: http.SameSiteLaxMode,
-    })
+		SameSite: http.SameSiteLaxMode,
+	})
 
 	http.Redirect(w, r, "/log-in", http.StatusSeeOther)
 }
