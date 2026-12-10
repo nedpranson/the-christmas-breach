@@ -18,6 +18,11 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+const (
+	LevelPasswordLen = sha256.Size * 2
+	LevelCount       = 10
+)
+
 type User struct {
 	ID              int64
 	Username        string
@@ -138,7 +143,7 @@ func (u *User) CreateSession(ctx context.Context) (db.Session, error) {
 }
 
 func (u *User) IsLevelCompleted(level int) bool {
-	if level < 1 || level > 10 {
+	if level < 1 || level > LevelCount {
 		return false
 	}
 
@@ -156,7 +161,7 @@ func (u *User) GenerateLevelPassword(level int) string {
 }
 
 func (u *User) SolveLevel(ctx context.Context, level int, password string) error {
-	if level < 1 || level > 10 {
+	if level < 1 || level > LevelCount {
 		return ErrInvalidLevel
 	}
 

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	core_auth "github.com/nedpranson/the-christmas-breach/core/auth"
+	core_level "github.com/nedpranson/the-christmas-breach/core/level"
 	"github.com/nedpranson/the-christmas-breach/core/db"
 	"github.com/nedpranson/the-christmas-breach/core/public"
 	"github.com/nedpranson/the-christmas-breach/handlers/auth"
@@ -56,7 +57,7 @@ func run() int {
 	mux.HandleFunc("POST /log-out", auth.LogOutPost)
 	mux.HandleFunc("POST /level/{id}", level.LevelPost)
 
-	level.RegisterRoutes(mux)
+	core_level.RegisterChallenges(mux)
 
 	srv := &http.Server{
 		Addr:    ":8080",
