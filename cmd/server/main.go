@@ -51,6 +51,9 @@ func run() int {
 	mux.HandleFunc("GET /sign-up", auth.SignUp)
 	mux.HandleFunc("GET /level/{id}", level.Level)
 	mux.HandleFunc("GET /level/{id}/{file}", level.Asset)
+	mux.HandleFunc("GET /level/2/portal", level.ReindeerGate)
+	mux.HandleFunc("GET /level/3/telemetry", level.Telemetry)
+	mux.HandleFunc("OPTIONS /level/3/telemetry", level.Telemetry)
 
 	mux.HandleFunc("POST /log-in", auth.LogInPost)
 	mux.HandleFunc("POST /sign-up", auth.SignUpPost)

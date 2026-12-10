@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/nedpranson/the-christmas-breach/core/user"
 	"github.com/nedpranson/the-christmas-breach/core/util/view"
@@ -57,7 +58,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	anwser := r.FormValue("answer")
+	answer := strings.TrimSpace(r.FormValue("answer"))
 
 	u := user.FromContext(r.Context())
 	if u == nil {
@@ -68,7 +69,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = u.SolveLevel(r.Context(), id, anwser)
+	err = u.SolveLevel(r.Context(), id, answer)
 
 	if err == user.ErrInvalidLevelPassword {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{

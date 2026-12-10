@@ -3,6 +3,7 @@ package auth
 import (
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/go-chi/httprate"
@@ -21,7 +22,7 @@ func SignUp(w http.ResponseWriter, r *http.Request) {
 }
 
 func SignUpPost(w http.ResponseWriter, r *http.Request) {
-	username := r.FormValue("username")
+	username := strings.TrimSpace(r.FormValue("username"))
 	password := r.FormValue("password")
 	passwordVerify := r.FormValue("password-verify")
 	persistent := r.FormValue("persistent") != ""

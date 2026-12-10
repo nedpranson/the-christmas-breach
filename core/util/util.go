@@ -5,23 +5,22 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/go-chi/httprate"
 	twmerge "github.com/Oudwins/tailwind-merge-go"
+	"github.com/go-chi/httprate"
+
+	"github.com/nedpranson/the-christmas-breach/core/assert"
 )
 
-func CryptoRandomBytes(len int) []byte {
-	buf := make([]byte, len)
-	n, err := rand.Read(buf)
-	if err != nil || n != len {
-		panic(err)
-	}
+func CryptoRandomBytes(n int) []byte {
+	buf := make([]byte, n)
+	_, err := rand.Read(buf)
+	assert.NoError(err, "crypto/rand.Read")
 	return buf
 }
 
 func TwMerge(classes ...string) string {
 	return twmerge.Merge(classes...)
 }
-
 
 func KeyByIP(r *http.Request) string {
 	ip, _, err := net.SplitHostPort(r.RemoteAddr)
