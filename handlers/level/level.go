@@ -41,9 +41,15 @@ func Level(w http.ResponseWriter, r *http.Request) {
 		lvl.Prep(w, u.GenerateLevelPassword(id))
 	}
 
+	solvedPassword := ""
+	if u.IsLevelCompleted(id) {
+		solvedPassword = u.GenerateLevelPassword(id)
+	}
+
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
-		Stage: id,
-		Story: lvl.Story,
+		Stage:          id,
+		Story:          lvl.Story,
+		SolvedPassword: solvedPassword,
 	}), r.Context())
 }
 
@@ -72,6 +78,14 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if u.IsLevelCompleted(id) {
+		view.Error(w, base_templ.Error(base_templ.ErrorProps{
+			Message: "There is nothing new to solve here.",
+			Status:  http.StatusConflict,
+		}), r.Context(), http.StatusConflict)
+		return
+	}
+
 	err = u.SolveLevel(r.Context(), id, answer)
 
 	if err == user.ErrInvalidLevelPassword {
@@ -93,9 +107,18 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	feedback := "That’s the right answer! You’ve peeled back another layer of the attackers’ defenses."
+
+	if id < user.LevelCount {
+		feedback += fmt.Sprintf(` <a href="/level/%d" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">[ Continue to Stage %d ]</a>`, id+1, id+1)
+	} else {
+		feedback += " You’ve saved Christmas!"
+	}
+
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
-		Stage:    id,
-		Story:    lvl.Story,
-		Feedback: "That’s the right answer! You’ve peeled back another layer of the attackers’ defenses. [Continue to Layer Two](/level/2)",
+		Stage:          id,
+		Story:          lvl.Story,
+		SolvedPassword: u.GenerateLevelPassword(id),
+		Feedback:       feedback,
 	}), r.Context())
 }

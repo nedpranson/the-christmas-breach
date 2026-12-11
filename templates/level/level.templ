@@ -4,10 +4,11 @@ import "github.com/nedpranson/the-christmas-breach/templates/base"
 import "fmt"
 
 type LevelProps struct {
-    Stage    int
-    Story    string
-    Error    string
-    Feedback string
+    Stage          int
+    Story          string
+    SolvedPassword string
+    Error          string
+    Feedback       string
 }
 
 templ Level(props LevelProps) {
@@ -18,31 +19,42 @@ templ Level(props LevelProps) {
         <pre class="whitespace-pre-wrap wrap-break-words">
             { props.Story }
         </pre>
-        <form method="POST" action="#feedback" class="group">
-            <div class="flex gap-4">
-                <label class="flex items-center before:mr-2 before:content-['['] after:ml-2 after:content-[']']">
-                    <input
-                        type="text"
-                        name="answer"
-                        placeholder="Answer"
-                        class="outline-none"
-                        required
-                    />
-                </label>
-                <button
-                    type="submit"
-                    class="cursor-pointer text-primary outline-none hover:text-selection-primary focus:text-selection-primary"
-                >
-                    [ Submit ]
-                </button>
+        if props.SolvedPassword != "" {
+            <div
+                class="text-primary flex w-64 min-w-0 items-center overflow-hidden before:mr-2 before:content-['['] after:ml-2 after:content-[']']"
+                title={ props.SolvedPassword }
+            >
+                <span class="min-w-0 truncate">
+                    { props.SolvedPassword }
+                </span>
             </div>
-            if props.Error != "" {
-                <p class="hidden mt-2 text-[#ea6962] group-has-placeholder-shown:block">[!] { props.Error }</p>
-            }
-        </form>
+        } else {
+            <form method="POST" action="#feedback" class="group">
+                <div class="flex gap-4">
+                    <label class="flex items-center before:mr-2 before:content-['['] after:ml-2 after:content-[']']">
+                        <input
+                            type="text"
+                            name="answer"
+                            placeholder="Answer"
+                            class="w-64 outline-none"
+                            required
+                        />
+                    </label>
+                    <button
+                        type="submit"
+                        class="cursor-pointer text-primary outline-none hover:text-selection-primary focus:text-selection-primary"
+                    >
+                        [ Submit ]
+                    </button>
+                </div>
+                if props.Error != "" {
+                    <p class="hidden mt-2 text-[#ea6962] group-has-placeholder-shown:block">[!] { props.Error }</p>
+                }
+            </form>
+        }
         if props.Feedback != "" {
             <pre id="feedback" class="whitespace-pre-wrap wrap-break-words">
-                { props.Feedback }
+                @templ.Raw(props.Feedback)
             </pre>
         }
     }
