@@ -2,8 +2,11 @@ package util
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"net"
 	"net/http"
+	"net/url"
 
 	twmerge "github.com/Oudwins/tailwind-merge-go"
 	"github.com/go-chi/httprate"
@@ -28,4 +31,27 @@ func KeyByIP(r *http.Request) string {
 		ip = r.RemoteAddr
 	}
 	return httprate.CanonicalizeIP(ip)
+}
+
+func HashToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}
+
+func SameOrigin(r *http.Request) bool {
+	origin := r.Header.Get("Origin")
+	if origin == "" {
+		origin = r.Header.Get("Referer")
+	}
+
+	if origin == "" {
+		return true
+	}
+
+	u, err := url.Parse(origin)
+	if err != nil {
+		return false
+	}
+
+	return u.Host == r.Host
 }

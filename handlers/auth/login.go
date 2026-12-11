@@ -3,7 +3,6 @@ package auth
 import (
 	"log/slog"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/go-chi/httprate"
@@ -22,7 +21,22 @@ func LogIn(w http.ResponseWriter, r *http.Request) {
 }
 
 func LogInPost(w http.ResponseWriter, r *http.Request) {
-	username := strings.TrimSpace(r.FormValue("username"))
+	if !util.SameOrigin(r) {
+		view.Error(w, base_templ.Error(base_templ.ErrorProps{
+			Message: "Request could not be verified. Please try again.",
+			Status:  http.StatusForbidden,
+		}), r.Context(), http.StatusForbidden)
+		return
+	}
+
+	if err := r.ParseForm(); err != nil {
+		view.Error(w, auth_templ.LogIn(auth_templ.LogInProps{
+			Error: "Invalid username or password.",
+		}), r.Context(), http.StatusUnauthorized)
+		return
+	}
+
+	username := r.FormValue("username")
 	password := r.FormValue("password")
 	persistent := r.FormValue("persistent") != ""
 
@@ -69,7 +83,7 @@ func LogInPost(w http.ResponseWriter, r *http.Request) {
 
 	session, err := u.CreateSession(r.Context())
 	if err != nil {
-		slog.Error("user::CreateSession failed", "err", err, "user", u)
+		slog.Error("user::CreateSession failed", "err", err, "username", u.Username)
 		view.Error(w, auth_templ.LogIn(auth_templ.LogInProps{
 			Username:     username,
 			StayLoggedIn: persistent,

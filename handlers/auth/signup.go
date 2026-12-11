@@ -1,9 +1,9 @@
 package auth
 
 import (
+	"fmt"
 	"log/slog"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/go-chi/httprate"
@@ -22,7 +22,22 @@ func SignUp(w http.ResponseWriter, r *http.Request) {
 }
 
 func SignUpPost(w http.ResponseWriter, r *http.Request) {
-	username := strings.TrimSpace(r.FormValue("username"))
+	if !util.SameOrigin(r) {
+		view.Error(w, base_templ.Error(base_templ.ErrorProps{
+			Message: "Request could not be verified. Please try again.",
+			Status:  http.StatusForbidden,
+		}), r.Context(), http.StatusForbidden)
+		return
+	}
+
+	if err := r.ParseForm(); err != nil {
+		view.Error(w, auth_templ.SignUp(auth_templ.SignUpProps{
+			Error: "Username or password is too long.",
+		}), r.Context(), http.StatusBadRequest)
+		return
+	}
+
+	username := r.FormValue("username")
 	password := r.FormValue("password")
 	passwordVerify := r.FormValue("password-verify")
 	persistent := r.FormValue("persistent") != ""
@@ -35,7 +50,25 @@ func SignUpPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if len(password) > 72 {
+	if len(username) > user.MaxUsernameLength {
+		view.Error(w, auth_templ.SignUp(auth_templ.SignUpProps{
+			Username:     username,
+			StayLoggedIn: persistent,
+			Error:        fmt.Sprintf("Username must be at most %d characters long.", user.MaxUsernameLength),
+		}), r.Context(), http.StatusBadRequest)
+		return
+	}
+
+	if len(password) < user.MinPasswordLength {
+		view.Error(w, auth_templ.SignUp(auth_templ.SignUpProps{
+			Username:     username,
+			StayLoggedIn: persistent,
+			Error:        fmt.Sprintf("Password must be at least %d characters long.", user.MinPasswordLength),
+		}), r.Context(), http.StatusBadRequest)
+		return
+	}
+
+	if len(password) > user.MaxPasswordLength {
 		view.Error(w, auth_templ.SignUp(auth_templ.SignUpProps{
 			Username:     username,
 			StayLoggedIn: persistent,
@@ -97,12 +130,11 @@ func SignUpPost(w http.ResponseWriter, r *http.Request) {
 
 	session, err := u.CreateSession(r.Context())
 	if err != nil {
-		// todo: notify that account was created just we could not login
 		slog.Error("user::CreateSession failed", "err", err)
 		view.Error(w, auth_templ.SignUp(auth_templ.SignUpProps{
 			Username:     username,
 			StayLoggedIn: persistent,
-			Error:        "Something broke on our end. Please try again later.",
+			Error:        "Your account was created, but we couldn't log you in automatically. Please log in with the credentials you just chose.",
 		}), r.Context(), http.StatusInternalServerError)
 		return
 	}

@@ -11,8 +11,9 @@ import (
 	"time"
 
 	core_auth "github.com/nedpranson/the-christmas-breach/core/auth"
-	core_level "github.com/nedpranson/the-christmas-breach/core/level"
 	"github.com/nedpranson/the-christmas-breach/core/db"
+	core_level "github.com/nedpranson/the-christmas-breach/core/level"
+	"github.com/nedpranson/the-christmas-breach/core/middleware"
 	"github.com/nedpranson/the-christmas-breach/core/public"
 	"github.com/nedpranson/the-christmas-breach/handlers/auth"
 	"github.com/nedpranson/the-christmas-breach/handlers/home"
@@ -61,7 +62,7 @@ func run() int {
 
 	srv := &http.Server{
 		Addr:    ":8080",
-		Handler: core_auth.LoadUserMiddleware(mux),
+		Handler: middleware.LimitBody(1 << 10)(core_auth.LoadUserMiddleware(mux)),
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -96,7 +97,14 @@ func run() int {
 			return 1
 		}
 	case <-ctx.Done():
-		srv.Close()
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		err := srv.Shutdown(shutdownCtx)
+		cancel()
+
+		if err != nil {
+			slog.Error("http::Shutdown failed", "err", err)
+			return 1
+		}
 	}
 
 	return 0

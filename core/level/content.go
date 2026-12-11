@@ -9,7 +9,7 @@ import (
 )
 
 func story(id int) string {
-	return readContent("stories", id)
+	return readContent("challenges", id)
 }
 
 func hint(id int) string {

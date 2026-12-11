@@ -7,7 +7,7 @@ import (
 
 	"github.com/nedpranson/the-christmas-breach/core/user"
 	"github.com/nedpranson/the-christmas-breach/core/util/view"
-	"github.com/nedpranson/the-christmas-breach/handlers/level/challange"
+	"github.com/nedpranson/the-christmas-breach/handlers/level/challenge"
 	base_templ "github.com/nedpranson/the-christmas-breach/templates/base"
 )
 
@@ -15,20 +15,20 @@ type Level struct {
 	Story string
 	Hint  string
 
-	Prep  func(w http.ResponseWriter, pass string)
+	Prep func(w http.ResponseWriter, pass string)
 
 	Route string
 	Serve func(w http.ResponseWriter, r *http.Request, pass string)
 }
 
 var Levels = [user.LevelCount + 1]Level{
-	1: {Prep: challange.Prep01},
-	2: {Route: "GET /portal", Serve: challange.Serve02},
-	3: {Route: "/telemetry", Serve: challange.Serve03},
-	4: {Route: "GET /elf_poetry.txt", Serve: challange.Serve04},
-	5: {Route: "GET /workshop_remodel.jpg", Serve: challange.Serve05},
-	6: {Route: "GET /packet_snowstorm.pcapng", Serve: challange.Serve06},
-	9: {Route: "GET /optimize_toys.exe", Serve: challange.Serve09},
+	1: {Prep: challenge.Prep01},
+	2: {Route: "GET /portal", Serve: challenge.Serve02},
+	3: {Route: "/telemetry", Serve: challenge.Serve03},
+	4: {Route: "GET /elf_poetry.txt", Serve: challenge.Serve04},
+	5: {Route: "GET /workshop_remodel.jpg", Serve: challenge.Serve05},
+	6: {Route: "GET /packet_snowstorm.pcapng", Serve: challenge.Serve06},
+	9: {Route: "GET /optimize_toys.exe", Serve: challenge.Serve09},
 }
 
 func init() {

@@ -98,7 +98,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
-		slog.Error("user::SolveLevel failed", "err", err, "user", u)
+		slog.Error("user::SolveLevel failed", "err", err, "username", u.Username)
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
 			Stage: id,
 			Story: lvl.Story,
@@ -108,11 +108,8 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	feedback := "That’s the right answer! You’ve peeled back another layer of the attackers’ defenses."
-
 	if id < user.LevelCount {
 		feedback += fmt.Sprintf(` <a href="/level/%d" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">[ Continue to Stage %d ]</a>`, id+1, id+1)
-	} else {
-		feedback += " You’ve saved Christmas!"
 	}
 
 	view.Render(w, level_templ.Level(level_templ.LevelProps{

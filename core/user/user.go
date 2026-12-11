@@ -39,6 +39,9 @@ type CreateUserParams struct {
 const (
 	MinUsernameLength = 1
 	MaxUsernameLength = 32
+
+	MinPasswordLength = 8
+	MaxPasswordLength = 72
 )
 
 func Create(ctx context.Context, p *CreateUserParams) (*User, error) {
@@ -83,9 +86,12 @@ type Credentials struct {
 	Password string
 }
 
+var dummyPasswordHash, _ = bcrypt.GenerateFromPassword([]byte("dumdum"), bcrypt.DefaultCost)
+
 func FromCredentials(ctx context.Context, creds *Credentials) (*User, error) {
 	user, err := db.GetQueries().GetUserByUsername(ctx, creds.Username)
 	if err == sql.ErrNoRows {
+		bcrypt.CompareHashAndPassword(dummyPasswordHash, []byte(creds.Password))
 		return nil, ErrInvalidCredentials
 	}
 
@@ -107,7 +113,7 @@ func FromCredentials(ctx context.Context, creds *Credentials) (*User, error) {
 }
 
 func FromSession(ctx context.Context, session string) (*User, error) {
-	user, err := db.GetQueries().GetUserFromSession(ctx, session)
+	user, err := db.GetQueries().GetUserFromSession(ctx, util.HashToken(session))
 	if err == sql.ErrNoRows {
 		return nil, ErrInvalidSession
 	}
@@ -130,7 +136,7 @@ func (u *User) CreateSession(ctx context.Context) (db.Session, error) {
 	token := hex.EncodeToString(bytes)
 
 	session, err := db.GetQueries().CreateSession(ctx, db.CreateSessionParams{
-		Token:     token,
+		Token:     util.HashToken(token),
 		UserID:    u.ID,
 		ExpiresAt: time.Now().UTC().AddDate(0, 0, 14), // 2 weeks
 	})
@@ -139,6 +145,7 @@ func (u *User) CreateSession(ctx context.Context) (db.Session, error) {
 		return db.Session{}, err
 	}
 
+	session.Token = token
 	return session, nil
 }
 
