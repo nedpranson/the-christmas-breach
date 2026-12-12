@@ -22,13 +22,14 @@ type Level struct {
 }
 
 var Levels = [user.LevelCount + 1]Level{
-	1: {Prep: challenge.Prep01},
-	2: {Route: "GET /portal", Serve: challenge.Serve02},
-	3: {Route: "/telemetry", Serve: challenge.Serve03},
-	4: {Route: "GET /elf_poetry.txt", Serve: challenge.Serve04},
-	5: {Route: "GET /workshop_remodel.jpg", Serve: challenge.Serve05},
-	6: {Route: "GET /packet_snowstorm.pcapng", Serve: challenge.Serve06},
-	9: {Route: "GET /optimize_toys.exe", Serve: challenge.Serve09},
+	1:  {Prep: challenge.Prep01},
+	2:  {Route: "GET /portal", Serve: challenge.Serve02},
+	3:  {Route: "/telemetry", Serve: challenge.Serve03},
+	4:  {Route: "GET /elf_poetry.txt", Serve: challenge.Serve04},
+	5:  {Route: "GET /workshop_remodel.jpg", Serve: challenge.Serve05},
+	6:  {Route: "GET /packet_snowstorm.pcapng", Serve: challenge.Serve06},
+	9:  {Route: "GET /optimize_toys.exe", Serve: challenge.Serve09},
+	10: {Route: "GET /sleighjacker.exe", Serve: challenge.Serve10},
 }
 
 func init() {
