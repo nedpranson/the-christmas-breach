@@ -14,6 +14,8 @@ import (
 	level_templ "github.com/nedpranson/the-christmas-breach/templates/level"
 )
 
+// todo: Render goto login if person not logged in
+
 func Level(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
@@ -31,8 +33,8 @@ func Level(w http.ResponseWriter, r *http.Request) {
 	u := user.FromContext(r.Context())
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage: id,
-			Story: lvl.Story,
+			Stage:        id,
+			Story:        lvl.Story,
 		}), r.Context())
 		return
 	}
@@ -42,13 +44,18 @@ func Level(w http.ResponseWriter, r *http.Request) {
 	}
 
 	solvedPassword := ""
+	downloadURL := ""
+
 	if u.IsLevelCompleted(id) {
 		solvedPassword = u.GenerateLevelPassword(id)
+	} else if lvl.Path != "" && lvl.Path != "portal" { // todo: fix this mess
+		downloadURL = fmt.Sprintf("/level/%d/%s", id, lvl.Path)
 	}
 
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
 		Stage:          id,
 		Story:          lvl.Story,
+		DownloadURL:    downloadURL,
 		SolvedPassword: solvedPassword,
 	}), r.Context())
 }
@@ -72,8 +79,8 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	u := user.FromContext(r.Context())
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage: id,
-			Story: lvl.Story,
+			Stage:        id,
+			Story:        lvl.Story,
 		}), r.Context())
 		return
 	}
@@ -86,23 +93,28 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = u.SolveLevel(r.Context(), id, answer)
+	downloadURL := ""
+	if lvl.Path != "" && lvl.Path != "portal" { // todo: fix this mess
+		downloadURL = fmt.Sprintf("/level/%d/%s", id, lvl.Path)
+	}
 
+	err = u.SolveLevel(r.Context(), id, answer)
 	if err == user.ErrInvalidLevelPassword {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage:    id,
-			Story:    lvl.Story,
-			Feedback: fmt.Sprintf("That's not the right answer. If you're stuck, %s", lvl.Hint),
+			Stage:        id,
+			Story:        lvl.Story,
+			DownloadURL:  downloadURL,
+			Feedback:     fmt.Sprintf("That's not the right answer. If you're stuck, %s", lvl.Hint),
 		}), r.Context())
 		return
 	}
-
 	if err != nil {
 		slog.Error("user::SolveLevel failed", "err", err, "username", u.Username)
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage: id,
-			Story: lvl.Story,
-			Error: "Something broke on our end. Please try again later.",
+			Stage:        id,
+			Story:        lvl.Story,
+			DownloadURL:  downloadURL,
+			Error:        "Something broke on our end. Please try again later.",
 		}), r.Context())
 		return
 	}
@@ -112,9 +124,11 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 		feedback += fmt.Sprintf(` <a href="/level/%d" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">[ Continue to Stage %d ]</a>`, id+1, id+1)
 	}
 
+	// tood: looks a bit weird on solution
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
 		Stage:          id,
 		Story:          lvl.Story,
+		DownloadURL:    downloadURL,
 		SolvedPassword: u.GenerateLevelPassword(id),
 		Feedback:       feedback,
 	}), r.Context())

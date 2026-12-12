@@ -2,10 +2,12 @@ package level
 
 import "github.com/nedpranson/the-christmas-breach/templates/base"
 import "fmt"
+import "path"
 
 type LevelProps struct {
     Stage          int
     Story          string
+    DownloadURL    string
     SolvedPassword string
     Error          string
     Feedback       string
@@ -19,6 +21,16 @@ templ Level(props LevelProps) {
         <pre class="whitespace-pre-wrap wrap-break-words">
             { props.Story }
         </pre>
+        if props.DownloadURL != "" {
+            <p class="pt-4">
+                To begin,
+                <a
+                    href={ templ.SafeURL(props.DownloadURL) }
+                    download={ path.Base(props.DownloadURL) }
+                    class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary"
+                >get your challenge</a>.
+            </p>
+        }
         if props.SolvedPassword != "" {
             <div
                 class="text-primary flex w-64 min-w-0 items-center overflow-hidden before:mr-2 before:content-['['] after:ml-2 after:content-[']']"

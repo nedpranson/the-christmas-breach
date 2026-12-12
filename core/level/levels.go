@@ -3,7 +3,6 @@ package level
 import (
 	"fmt"
 	"net/http"
-	"strings"
 
 	"github.com/nedpranson/the-christmas-breach/core/user"
 	"github.com/nedpranson/the-christmas-breach/core/util/view"
@@ -17,19 +16,22 @@ type Level struct {
 
 	Prep func(w http.ResponseWriter, pass string)
 
-	Route string
+	Method string
+	Path   string
+
 	Serve func(w http.ResponseWriter, r *http.Request, pass string)
 }
 
 var Levels = [user.LevelCount + 1]Level{
 	1:  {Prep: challenge.Prep01},
-	2:  {Route: "GET /portal", Serve: challenge.Serve02},
-	3:  {Route: "/telemetry", Serve: challenge.Serve03},
-	4:  {Route: "GET /elf_poetry.txt", Serve: challenge.Serve04},
-	5:  {Route: "GET /workshop_remodel.jpg", Serve: challenge.Serve05},
-	6:  {Route: "GET /packet_snowstorm.pcapng", Serve: challenge.Serve06},
-	9:  {Route: "GET /optimize_toys.exe", Serve: challenge.Serve09},
-	10: {Route: "GET /sleighjacker.exe", Serve: challenge.Serve10},
+	2:  {Method: "GET", Path: "portal", Serve: challenge.Serve02},
+	3:  {Path: "telemetry", Serve: challenge.Serve03},
+	4:  {Method: "GET", Path: "elf_poetry.txt", Serve: challenge.Serve04},
+	5:  {Method: "GET", Path: "workshop_remodel.jpg", Serve: challenge.Serve05},
+	6:  {Method: "GET", Path: "packet_snowstorm.pcapng", Serve: challenge.Serve06},
+	7:  {Method: "GET", Path: "intercepted_signal.txt", Serve: challenge.Serve07},
+	9:  {Method: "GET", Path: "optimize_toys.exe", Serve: challenge.Serve09},
+	10: {Method: "GET", Path: "sleighjacker.exe", Serve: challenge.Serve10},
 }
 
 func init() {
@@ -44,7 +46,15 @@ func RegisterChallenges(mux *http.ServeMux) {
 			continue
 		}
 
-		pattern := strings.Replace(lvl.Route, "/", fmt.Sprintf("/level/%d/", id), 1)
+		if lvl.Path == "" {
+			continue
+		}
+
+		pattern := fmt.Sprintf("/level/%d/%s", id, lvl.Path)
+		if lvl.Method != "" {
+			pattern = lvl.Method + " " + pattern
+		}
+
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 			u := user.FromContext(r.Context())
 			if u == nil {
