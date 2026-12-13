@@ -49,7 +49,7 @@ func wsNum(n int) string {
 	return b.String()
 }
 
-func Serve04(w http.ResponseWriter, r *http.Request, pass string) {
+func Serve07(w http.ResponseWriter, r *http.Request, pass string) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="elf_poetry.txt"`)
 

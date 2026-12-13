@@ -9,7 +9,7 @@ import (
 	"github.com/nedpranson/the-christmas-breach/ctf"
 )
 
-func Serve05(w http.ResponseWriter, r *http.Request, pass string) {
+func Serve04(w http.ResponseWriter, r *http.Request, pass string) {
 	blob := ctf.WorkshopRemodel
 	indx := ctf.WorkshopRemodelOffset
 

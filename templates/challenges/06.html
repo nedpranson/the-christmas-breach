@@ -1,7 +1,9 @@
---- Level 6: Packet Snowstorm ---
+--- Level 6: Bad Secret Santa, Worse Pad Reuse ---
 
-December 15th, 11:18 PM.
+December 15th, 03:53 PM.
 
-Taking the freight elevator down from Santa's office into the humming underground NOC, the IDS siren finally goes off, though it takes five minutes to realize it wasn't just a wrapping-paper robot accidentally DDoSing the breakroom microwave again. The North Pole's automated network capture caught live traffic right as data exfiltration began.
+You come down from the roof through the service hatch and land in the cramped comms vault beside the supply closet. The Head Elf has finally emerged wearing a garland like a tactical bandolier, and he has a confession: the emergency recovery comms were never RSA at all.
 
-Millions of packets flew across the wire, and in classic rush-job fashion, the attackers transferred stolen files out in the open without locking down the stream. The NOC elves are already lost in the snowdrifts, hoping someone can follow those footprints through the PCAP blizzard.
+“Someone wrote RSA on the box in permanent marker,” he says. “It is not RSA. It is a Snowflake cipher, and it reused the same pad for two bursts.”
+
+The recovered voice notes tell the story. Pip read the calibration phrase “blue_cucumber_is_drinking_milk?!” into the box on an open channel, then sent the actual sleigh override moments later. The Head Elf is fairly sure the box reused its wrapping paper for both bursts. Take the two captured payloads and see if that carelessness is enough to unwrap the override.

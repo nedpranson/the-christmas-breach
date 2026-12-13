@@ -1,0 +1,23 @@
+NORTH POLE COMMS — RECOVERED VOICE NOTES
+Found beside an unidentified cipher box in the sleigh shed
+Recorder: Nix, night shift
+
+[23:40:51] PIP: Nix, what's this little box doing under the cocoa machine?
+[23:40:56] NIX: It's an old Snowflake cipher. Probably for backup dispatch.
+[23:41:02] PIP: The label says “CALIBRATION REQUIRED.” It wants a 32-character phrase.
+[23:41:08] PIP: I'll try: “blue_cucumber_is_drinking_milk?!”
+[23:41:14] NIX: Pip! That's the spare sleigh override phrase! Never say secrets on an open channel!
+[23:41:19] PIP: I put it through the box first. Look, the green light came on!
+[23:41:24] NIX: Fine. Now send the actual override before you break anything else.
+[23:41:30] PIP: Done. The box made another burst. It sounds like a tiny blender.
+[23:41:35] NIX: I'm putting “move cipher box away from cocoa” on the maintenance list.
+
+Captured burst A — 23:41:08 — calibration phrase
+Payload (hex):
+0000000000000000000000000000000000000000000000000000000000000000
+
+Captured burst B — 23:41:30 — sleigh override
+Payload (hex):
+0000000000000000000000000000000000000000000000000000000000000000
+
+End of recovered recording.

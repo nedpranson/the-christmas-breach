@@ -9,7 +9,7 @@ import (
 
 const hexAlpha = "0123456789abcdef"
 
-func Serve07(w http.ResponseWriter, r *http.Request, pass string) {
+func Serve05(w http.ResponseWriter, r *http.Request, pass string) {
 	layer1 := caesarHex(pass, 5)
 	layer2 := base64.StdEncoding.EncodeToString([]byte(layer1))
 	layer3 := hex.EncodeToString([]byte(layer2))

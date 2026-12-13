@@ -1,1 +1,1 @@
-unpack the binary first, then trace the code that guards the final emergency kill-switch.
+The kill-switch is sealed like a stubborn advent calendar. Find unseal_pass through the elf vtable and reverse the chained transform: plain = sealed[i] XOR rol8(previous, (i % 7) + 1) XOR (0xA7 + 0x3D * i), with previous starting at 0xC3; then hex-encode the 32 recovered bytes.

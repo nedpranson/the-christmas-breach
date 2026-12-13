@@ -9,7 +9,7 @@ import (
 	"github.com/nedpranson/the-christmas-breach/ctf"
 )
 
-func Serve06(w http.ResponseWriter, r *http.Request, pass string) {
+func Serve08(w http.ResponseWriter, r *http.Request, pass string) {
 	blob := ctf.PacketSnowstorm
 	indx := ctf.PacketSnowstormOffset
 
