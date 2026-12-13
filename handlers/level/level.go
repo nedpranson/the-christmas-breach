@@ -6,13 +6,17 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
+	"github.com/go-chi/httprate"
 	core_level "github.com/nedpranson/the-christmas-breach/core/level"
 	"github.com/nedpranson/the-christmas-breach/core/user"
 	"github.com/nedpranson/the-christmas-breach/core/util/view"
 	base_templ "github.com/nedpranson/the-christmas-breach/templates/base"
 	level_templ "github.com/nedpranson/the-christmas-breach/templates/level"
 )
+
+var answerRateLimiter = httprate.NewRateLimiter(5, 15*time.Minute)
 
 // todo: Render goto login if person not logged in
 
@@ -33,8 +37,8 @@ func Level(w http.ResponseWriter, r *http.Request) {
 	u := user.FromContext(r.Context())
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage:        id,
-			Story:        lvl.Story,
+			Stage: id,
+			Story: lvl.Story,
 		}), r.Context())
 		return
 	}
@@ -45,11 +49,12 @@ func Level(w http.ResponseWriter, r *http.Request) {
 
 	solvedPassword := ""
 	downloadURL := ""
+	if lvl.Path != "" && lvl.Path != "portal" { // todo: fix this mess
+		downloadURL = fmt.Sprintf("/level/%d/%s", id, lvl.Path)
+	}
 
 	if u.IsLevelCompleted(id) {
 		solvedPassword = u.GenerateLevelPassword(id)
-	} else if lvl.Path != "" && lvl.Path != "portal" { // todo: fix this mess
-		downloadURL = fmt.Sprintf("/level/%d/%s", id, lvl.Path)
 	}
 
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
@@ -79,9 +84,16 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	u := user.FromContext(r.Context())
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage:        id,
-			Story:        lvl.Story,
+			Stage: id,
+			Story: lvl.Story,
 		}), r.Context())
+		return
+	}
+	if answerRateLimiter.OnLimit(w, r, fmt.Sprintf("answer:%d", u.ID)) {
+		view.Error(w, base_templ.Error(base_templ.ErrorProps{
+			Message: "Too many answers submitted. Please try again later.",
+			Status:  http.StatusTooManyRequests,
+		}), r.Context(), http.StatusTooManyRequests)
 		return
 	}
 
@@ -101,20 +113,20 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	err = u.SolveLevel(r.Context(), id, answer)
 	if err == user.ErrInvalidLevelPassword {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage:        id,
-			Story:        lvl.Story,
-			DownloadURL:  downloadURL,
-			Feedback:     fmt.Sprintf("That's not the right answer. If you're stuck, %s", lvl.Hint),
+			Stage:       id,
+			Story:       lvl.Story,
+			DownloadURL: downloadURL,
+			Feedback:    fmt.Sprintf("That's not the right answer. If you're stuck, %s", lvl.Hint),
 		}), r.Context())
 		return
 	}
 	if err != nil {
 		slog.Error("user::SolveLevel failed", "err", err, "username", u.Username)
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage:        id,
-			Story:        lvl.Story,
-			DownloadURL:  downloadURL,
-			Error:        "Something broke on our end. Please try again later.",
+			Stage:       id,
+			Story:       lvl.Story,
+			DownloadURL: downloadURL,
+			Error:       "Something broke on our end. Please try again later.",
 		}), r.Context())
 		return
 	}

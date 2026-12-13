@@ -16,8 +16,8 @@ func Serve10(w http.ResponseWriter, r *http.Request, pass string) {
 	indx := ctf.SleighJackerOffset
 	blobLen := len(blob)
 
-	assert.True(len(pass) == user.LevelPasswordLen, "level password length changed; asset offsets assume a fixed width")
-	assert.True(indx >= 0 && indx+hex.DecodedLen(len(pass)) <= blobLen, "asset offset %d out of range", indx)
+	assert.Equal(user.LevelPasswordLen, len(pass), "level password length changed; asset offsets assume a fixed width")
+	assert.InBounds(indx, hex.DecodedLen(len(pass)), blobLen, "asset offset %d out of range", indx)
 
 	raw, err := hex.DecodeString(pass)
 	assert.NoError(err, "level password must be hex")

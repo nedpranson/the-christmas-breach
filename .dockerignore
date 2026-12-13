@@ -1,0 +1,13 @@
+.git
+.agents
+.aws
+.codex
+.env
+.env.*
+!.env.example
+data/
+backups/
+node_modules/
+*.db
+*.db-shm
+*.db-wal

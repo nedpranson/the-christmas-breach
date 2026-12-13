@@ -15,6 +15,7 @@ import (
 	core_level "github.com/nedpranson/the-christmas-breach/core/level"
 	"github.com/nedpranson/the-christmas-breach/core/middleware"
 	"github.com/nedpranson/the-christmas-breach/core/public"
+	"github.com/nedpranson/the-christmas-breach/core/settings"
 	"github.com/nedpranson/the-christmas-breach/handlers/auth"
 	"github.com/nedpranson/the-christmas-breach/handlers/home"
 	"github.com/nedpranson/the-christmas-breach/handlers/level"
@@ -47,6 +48,16 @@ func run() int {
 
 	mux := http.NewServeMux()
 	mux.Handle("/", public.NewFileServer())
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+		if err := conn.PingContext(ctx); err != nil {
+			http.Error(w, "unhealthy", http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("ok\n"))
+	})
 
 	mux.HandleFunc("GET /{$}", home.Home)
 	mux.HandleFunc("GET /log-in", auth.LogIn)
@@ -60,9 +71,17 @@ func run() int {
 
 	core_level.RegisterChallenges(mux)
 
+	var handler http.Handler = core_auth.LoadUserMiddleware(mux)
+	handler = middleware.LimitBody(1 << 10)(handler)
+	if settings.TrustForwardedIP {
+		handler = middleware.TrustForwardedIP(handler)
+	}
+
 	srv := &http.Server{
-		Addr:    ":8080",
-		Handler: middleware.LimitBody(1 << 10)(core_auth.LoadUserMiddleware(mux)),
+		Addr:              settings.HTTPAddr,
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+		IdleTimeout:       2 * time.Minute,
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

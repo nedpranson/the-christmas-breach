@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	core_auth "github.com/nedpranson/the-christmas-breach/core/auth"
+	"github.com/nedpranson/the-christmas-breach/core/settings"
 )
 
 func LogOutPost(w http.ResponseWriter, r *http.Request) {
@@ -21,7 +22,7 @@ func LogOutPost(w http.ResponseWriter, r *http.Request) {
 		Path:     "/",
 		MaxAge:   -1,
 		HttpOnly: true,
-		Secure:   false, // TODO: use secure
+		Secure:   settings.CookieSecure,
 		SameSite: http.SameSiteLaxMode,
 	})
 

@@ -3,12 +3,16 @@ package level
 import (
 	"fmt"
 	"net/http"
+	"time"
 
+	"github.com/go-chi/httprate"
 	"github.com/nedpranson/the-christmas-breach/core/user"
 	"github.com/nedpranson/the-christmas-breach/core/util/view"
 	"github.com/nedpranson/the-christmas-breach/handlers/level/challenge"
 	base_templ "github.com/nedpranson/the-christmas-breach/templates/base"
 )
+
+var downloadRateLimiter = httprate.NewRateLimiter(3, 24*time.Hour)
 
 type Level struct {
 	Story string
@@ -60,6 +64,13 @@ func RegisterChallenges(mux *http.ServeMux) {
 			u := user.FromContext(r.Context())
 			if u == nil {
 				view.Error(w, base_templ.ErrorNotFound(), r.Context(), http.StatusNotFound)
+				return
+			}
+			if downloadRateLimiter.OnLimit(w, r, fmt.Sprintf("download:%d:%s", u.ID, r.URL.Path)) {
+				view.Error(w, base_templ.Error(base_templ.ErrorProps{
+					Message: "Download limit reached for this challenge. Please try again tomorrow.",
+					Status:  http.StatusTooManyRequests,
+				}), r.Context(), http.StatusTooManyRequests)
 				return
 			}
 

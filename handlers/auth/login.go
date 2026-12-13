@@ -7,6 +7,7 @@ import (
 
 	"github.com/go-chi/httprate"
 	core_auth "github.com/nedpranson/the-christmas-breach/core/auth"
+	"github.com/nedpranson/the-christmas-breach/core/settings"
 	"github.com/nedpranson/the-christmas-breach/core/user"
 	"github.com/nedpranson/the-christmas-breach/core/util"
 	"github.com/nedpranson/the-christmas-breach/core/util/view"
@@ -97,7 +98,7 @@ func LogInPost(w http.ResponseWriter, r *http.Request) {
 		Value:    session.Token,
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   true, // TODO: turn secure when available
+		Secure:   settings.CookieSecure,
 		SameSite: http.SameSiteLaxMode,
 	}
 

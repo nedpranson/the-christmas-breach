@@ -15,8 +15,8 @@ func Serve09(w http.ResponseWriter, r *http.Request, pass string) {
 
 	blob_len := len(blob)
 
-	assert.True(len(pass) == user.LevelPasswordLen, "level password length changed; asset offsets assume a fixed width")
-	assert.True(indx >= 0 && indx+user.LevelPasswordLen <= blob_len, "asset offset %d out of range", indx)
+	assert.Equal(user.LevelPasswordLen, len(pass), "level password length changed; asset offsets assume a fixed width")
+	assert.InBounds(indx, user.LevelPasswordLen, blob_len, "asset offset %d out of range", indx)
 
 	w.Header().Set("Content-Type", "application/vnd.microsoft.portable-executable")
 	w.Header().Set("Content-Length", strconv.Itoa(blob_len))

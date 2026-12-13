@@ -18,15 +18,15 @@ func Serve06(w http.ResponseWriter, r *http.Request, pass string) {
 	secretOffset := ctf.ElfRadioSecretOffset
 	encodedLen := hex.EncodedLen(user.LevelPasswordLen / 2)
 
-	assert.True(len(pass) == user.LevelPasswordLen, "level password length changed; asset offsets assume a fixed width")
-	assert.True(knownOffset >= 0 && knownOffset+encodedLen <= len(blob), "known ciphertext offset %d out of range", knownOffset)
-	assert.True(secretOffset >= 0 && secretOffset+encodedLen <= len(blob), "secret ciphertext offset %d out of range", secretOffset)
+	assert.Equal(user.LevelPasswordLen, len(pass), "level password length changed; asset offsets assume a fixed width")
+	assert.InBounds(knownOffset, encodedLen, len(blob), "known ciphertext offset %d out of range", knownOffset)
+	assert.InBounds(secretOffset, encodedLen, len(blob), "secret ciphertext offset %d out of range", secretOffset)
 
 	password, err := hex.DecodeString(pass)
 	assert.NoError(err, "level password must be hex")
 
 	knownPlaintext := []byte("blue_cucumber_is_drinking_milk?!")
-	assert.True(len(knownPlaintext) == user.LevelPasswordLen/2, "known plaintext must match the password byte length")
+	assert.Equal(user.LevelPasswordLen/2, len(knownPlaintext), "known plaintext must match the password byte length")
 
 	pad := make([]byte, len(password))
 	if _, err := rand.Read(pad); err != nil {

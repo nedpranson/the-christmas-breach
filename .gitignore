@@ -3,5 +3,6 @@
 
 # project related local files
 /data
+/.env
 /node_modules
 /public/assets/css
