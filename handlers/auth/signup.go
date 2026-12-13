@@ -31,13 +31,6 @@ func SignUpPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := r.ParseForm(); err != nil {
-		view.Error(w, auth_templ.SignUp(auth_templ.SignUpProps{
-			Error: "Username or password is too long.",
-		}), r.Context(), http.StatusBadRequest)
-		return
-	}
-
 	username := r.FormValue("username")
 	password := r.FormValue("password")
 	passwordVerify := r.FormValue("password-verify")

@@ -13,7 +13,6 @@ import (
 	core_auth "github.com/nedpranson/the-christmas-breach/core/auth"
 	"github.com/nedpranson/the-christmas-breach/core/db"
 	core_level "github.com/nedpranson/the-christmas-breach/core/level"
-	"github.com/nedpranson/the-christmas-breach/core/middleware"
 	"github.com/nedpranson/the-christmas-breach/core/public"
 	"github.com/nedpranson/the-christmas-breach/core/settings"
 	"github.com/nedpranson/the-christmas-breach/handlers/auth"
@@ -72,7 +71,6 @@ func run() int {
 	core_level.RegisterChallenges(mux)
 
 	var handler http.Handler = core_auth.LoadUserMiddleware(mux)
-	handler = middleware.LimitBody(1 << 10)(handler)
 	if settings.TrustForwardedIP {
 		handler = middleware.TrustForwardedIP(handler)
 	}

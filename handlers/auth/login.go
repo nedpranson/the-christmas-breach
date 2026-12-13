@@ -30,13 +30,6 @@ func LogInPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := r.ParseForm(); err != nil {
-		view.Error(w, auth_templ.LogIn(auth_templ.LogInProps{
-			Error: "Invalid username or password.",
-		}), r.Context(), http.StatusUnauthorized)
-		return
-	}
-
 	username := r.FormValue("username")
 	password := r.FormValue("password")
 	persistent := r.FormValue("persistent") != ""
