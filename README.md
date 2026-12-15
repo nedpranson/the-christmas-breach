@@ -1,6 +1,6 @@
 # The Christmas Breach
 
-A Christmas-themed cybersecurity challenge.
+A Christmas-themed collection of cybersecurity challenges.
 
 ---
 
