@@ -13,6 +13,7 @@ import (
 	core_auth "github.com/nedpranson/the-christmas-breach/core/auth"
 	"github.com/nedpranson/the-christmas-breach/core/db"
 	core_level "github.com/nedpranson/the-christmas-breach/core/level"
+	"github.com/nedpranson/the-christmas-breach/core/middleware"
 	"github.com/nedpranson/the-christmas-breach/core/public"
 	"github.com/nedpranson/the-christmas-breach/core/settings"
 	"github.com/nedpranson/the-christmas-breach/handlers/auth"
@@ -76,10 +77,8 @@ func run() int {
 	}
 
 	srv := &http.Server{
-		Addr:              settings.HTTPAddr,
-		Handler:           handler,
-		ReadHeaderTimeout: 5 * time.Second,
-		IdleTimeout:       2 * time.Minute,
+		Addr:    settings.HTTPAddr,
+		Handler: handler,
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

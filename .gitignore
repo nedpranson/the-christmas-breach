@@ -2,6 +2,7 @@
 *_templ.go
 
 # project related local files
+/bin
 /data
 /.env
 /node_modules

@@ -37,7 +37,7 @@ func Level(w http.ResponseWriter, r *http.Request) {
 	u := user.FromContext(r.Context())
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage: id,
+			Level: id,
 			Story: lvl.Story,
 		}), r.Context())
 		return
@@ -58,7 +58,7 @@ func Level(w http.ResponseWriter, r *http.Request) {
 	}
 
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
-		Stage:          id,
+		Level:          id,
 		Story:          lvl.Story,
 		DownloadURL:    downloadURL,
 		SolvedPassword: solvedPassword,
@@ -84,7 +84,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	u := user.FromContext(r.Context())
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage: id,
+			Level: id,
 			Story: lvl.Story,
 		}), r.Context())
 		return
@@ -113,7 +113,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	err = u.SolveLevel(r.Context(), id, answer)
 	if err == user.ErrInvalidLevelPassword {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage:       id,
+			Level:       id,
 			Story:       lvl.Story,
 			DownloadURL: downloadURL,
 			Feedback:    fmt.Sprintf("That's not the right answer. If you're stuck, %s", lvl.Hint),
@@ -123,7 +123,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		slog.Error("user::SolveLevel failed", "err", err, "username", u.Username)
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Stage:       id,
+			Level:       id,
 			Story:       lvl.Story,
 			DownloadURL: downloadURL,
 			Error:       "Something broke on our end. Please try again later.",
@@ -133,12 +133,12 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 
 	feedback := "That’s the right answer! You’ve peeled back another layer of the attackers’ defenses."
 	if id < user.LevelCount {
-		feedback += fmt.Sprintf(` <a href="/level/%d" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">[ Continue to Stage %d ]</a>`, id+1, id+1)
+		feedback += fmt.Sprintf(` <a href="/level/%d" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">[ Continue to Level %d ]</a>`, id+1, id+1)
 	}
 
 	// tood: looks a bit weird on solution
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
-		Stage:          id,
+		Level:          id,
 		Story:          lvl.Story,
 		DownloadURL:    downloadURL,
 		SolvedPassword: u.GenerateLevelPassword(id),
