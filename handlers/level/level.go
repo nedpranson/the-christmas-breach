@@ -18,8 +18,6 @@ import (
 
 var answerRateLimiter = httprate.NewRateLimiter(5, 15*time.Minute)
 
-// todo: Render goto login if person not logged in
-
 func Level(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
@@ -37,8 +35,9 @@ func Level(w http.ResponseWriter, r *http.Request) {
 	u := user.FromContext(r.Context())
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Level: id,
-			Story: lvl.Story,
+			Level:           id,
+			Story:           lvl.Story,
+			ShowLoginPrompt: true,
 		}), r.Context())
 		return
 	}
@@ -84,8 +83,9 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	u := user.FromContext(r.Context())
 	if u == nil {
 		view.Render(w, level_templ.Level(level_templ.LevelProps{
-			Level: id,
-			Story: lvl.Story,
+			Level:           id,
+			Story:           lvl.Story,
+			ShowLoginPrompt: true,
 		}), r.Context())
 		return
 	}
