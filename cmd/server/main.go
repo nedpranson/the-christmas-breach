@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -16,9 +17,11 @@ import (
 	"github.com/nedpranson/the-christmas-breach/core/middleware"
 	"github.com/nedpranson/the-christmas-breach/core/public"
 	"github.com/nedpranson/the-christmas-breach/core/settings"
+	"github.com/nedpranson/the-christmas-breach/core/util/view"
 	"github.com/nedpranson/the-christmas-breach/handlers/auth"
 	"github.com/nedpranson/the-christmas-breach/handlers/home"
 	"github.com/nedpranson/the-christmas-breach/handlers/level"
+	base_templ "github.com/nedpranson/the-christmas-breach/templates/base"
 )
 
 func main() {
@@ -31,6 +34,10 @@ func run() int {
 		Level:     slog.LevelInfo,
 	}))
 	slog.SetDefault(logger)
+
+	if len(os.Args) == 2 && os.Args[1] == "--healthcheck" {
+		return healthcheck()
+	}
 
 	conn, err := db.Open()
 	if err != nil {
@@ -48,15 +55,23 @@ func run() int {
 
 	mux := http.NewServeMux()
 	mux.Handle("/", public.NewFileServer())
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
-		defer cancel()
-		if err := conn.PingContext(ctx); err != nil {
-			http.Error(w, "unhealthy", http.StatusServiceUnavailable)
+
+	mux.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
+		if !isLocal(r) {
+			view.Error(w, base_templ.ErrorNotFound(), r.Context(), http.StatusNotFound)
 			return
 		}
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("ok\n"))
+
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+		start := time.Now()
+		if err := conn.PingContext(ctx); err != nil {
+			slog.Error("db::PingContext failed", "err", err)
+			http.Error(w, "ping failed", http.StatusServiceUnavailable)
+			return
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Write([]byte(time.Since(start).String() + "\n"))
 	})
 
 	mux.HandleFunc("GET /{$}", home.Home)
@@ -124,4 +139,36 @@ func run() int {
 	}
 
 	return 0
+}
+
+func healthcheck() int {
+	_, port, err := net.SplitHostPort(settings.HTTPAddr)
+	if err != nil {
+		return 1
+	}
+	addr := net.JoinHostPort("127.0.0.1", port)
+	client := http.Client{Timeout: 3 * time.Second}
+	resp, err := client.Get("http://" + addr + "/ping")
+	if err != nil {
+		return 1
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
+}
+
+func isLocal(r *http.Request) bool {
+	// The healthcheck connects directly; reject forwarded requests before middleware can rewrite RemoteAddr.
+	if r.Header.Get("X-Forwarded-For") != "" {
+		return false
+	}
+
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return false
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
