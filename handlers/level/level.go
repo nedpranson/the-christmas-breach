@@ -16,7 +16,7 @@ import (
 	level_templ "github.com/nedpranson/the-christmas-breach/templates/level"
 )
 
-var answerRateLimiter = httprate.NewRateLimiter(5, 15*time.Minute)
+var answerRateLimiter = httprate.NewRateLimiter(15, 30*time.Minute)
 
 func Level(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
@@ -48,7 +48,7 @@ func Level(w http.ResponseWriter, r *http.Request) {
 
 	solvedPassword := ""
 	downloadURL := ""
-	if lvl.Path != "" && lvl.Path != "portal" { // todo: fix this mess
+	if lvl.FileBased && lvl.Path != "" {
 		downloadURL = fmt.Sprintf("/level/%d/%s", id, lvl.Path)
 	}
 
@@ -106,7 +106,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	downloadURL := ""
-	if lvl.Path != "" && lvl.Path != "portal" { // todo: fix this mess
+	if lvl.FileBased && lvl.Path != "" {
 		downloadURL = fmt.Sprintf("/level/%d/%s", id, lvl.Path)
 	}
 
@@ -134,9 +134,10 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	feedback := "That’s the right answer! You’ve peeled back another layer of the attackers’ defenses."
 	if id < user.LevelCount {
 		feedback += fmt.Sprintf(` <a href="/level/%d" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">[ Continue to Level %d ]</a>`, id+1, id+1)
+	} else {
+		feedback = "That’s the right answer! You’ve saved Christmas, and the elves are already taking credit for your work. Merry Christmas, hero!"
 	}
 
-	// tood: looks a bit weird on solution
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
 		Level:          id,
 		Story:          lvl.Story,

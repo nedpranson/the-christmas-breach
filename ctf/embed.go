@@ -22,6 +22,6 @@ const (
 	PacketSnowstormOffset = 0x2ecf9
 	OptimizeToysOffset    = 0x9fb0
 	SleighJackerOffset    = 0xa0d0
-	ElfRadioKnownOffset   = 0x39a
-	ElfRadioSecretOffset  = 0x419
+	ElfRadioKnownOffset   = 0x39e
+	ElfRadioSecretOffset  = 0x413
 )

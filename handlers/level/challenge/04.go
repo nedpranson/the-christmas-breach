@@ -1,62 +1,27 @@
 package challenge
 
 import (
-	"io"
 	"net/http"
 	"strconv"
-	"strings"
 
 	"github.com/nedpranson/the-christmas-breach/core/assert"
+	"github.com/nedpranson/the-christmas-breach/core/user"
+	"github.com/nedpranson/the-christmas-breach/ctf"
 )
 
-const (
-	wsSpace = ' '
-	wsTab   = '\t'
-	wsLF    = '\n'
-)
+func Serve04(w http.ResponseWriter, r *http.Request, pass string) {
+	blob := ctf.WorkshopRemodel
+	indx := ctf.WorkshopRemodelOffset
 
-const (
-	wsPushNumber = "  "     // S S
-	wsOutputChar = "\t\n  " // T L S S
-	wsEnd        = "\n\n\n" // L L L
-)
+	blob_len := len(blob)
 
-const hexDigits = "0123456789abcdef"
+	assert.Equal(user.LevelPasswordLen, len(pass), "level password length changed; asset offsets assume a fixed width")
+	assert.InBounds(indx, user.LevelPasswordLen, blob_len, "asset offset %d out of range", indx)
 
-var whitespaceHex = map[byte]string{}
+	w.Header().Set("Content-Type", "image/jpeg")
+	w.Header().Set("Content-Length", strconv.Itoa(blob_len))
 
-func init() {
-	for i := 0; i < len(hexDigits); i++ {
-		c := hexDigits[i]
-		whitespaceHex[c] = wsPushNumber + wsNum(int(c)) + wsOutputChar
-	}
-}
-
-func wsNum(n int) string {
-	bits := strconv.FormatInt(int64(n), 2)
-
-	var b strings.Builder
-	b.WriteByte(wsSpace) // positive sign
-	for _, bit := range bits {
-		if bit == '1' {
-			b.WriteByte(wsTab)
-		} else {
-			b.WriteByte(wsSpace)
-		}
-	}
-	b.WriteByte(wsLF)
-
-	return b.String()
-}
-
-func Serve07(w http.ResponseWriter, r *http.Request, pass string) {
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="elf_poetry.txt"`)
-
-	for i := 0; i < len(pass); i++ {
-		seq, ok := whitespaceHex[pass[i]]
-		assert.True(ok, "level password is not hex: %q", pass[i])
-		io.WriteString(w, seq)
-	}
-	io.WriteString(w, wsEnd)
+	w.Write(blob[:indx])
+	w.Write([]byte(pass))
+	w.Write(blob[indx+user.LevelPasswordLen:])
 }

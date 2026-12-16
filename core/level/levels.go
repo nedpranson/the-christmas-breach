@@ -23,20 +23,22 @@ type Level struct {
 	Method string
 	Path   string
 
+	FileBased bool
+
 	Serve func(w http.ResponseWriter, r *http.Request, pass string)
 }
 
 var Levels = [user.LevelCount + 1]Level{
 	1:  {Prep: challenge.Prep01},
-	2:  {Method: "GET", Path: "portal", Serve: challenge.Serve02},
-	3:  {Path: "telemetry", Serve: challenge.Serve03},
-	4:  {Method: "GET", Path: "workshop_remodel.jpg", Serve: challenge.Serve04},
-	5:  {Method: "GET", Path: "intercepted_signal.txt", Serve: challenge.Serve05},
-	6:  {Method: "GET", Path: "elf_radio_log.txt", Serve: challenge.Serve06},
-	7:  {Method: "GET", Path: "elf_poetry.txt", Serve: challenge.Serve07},
-	8:  {Method: "GET", Path: "packet_snowstorm.pcapng", Serve: challenge.Serve08},
-	9:  {Method: "GET", Path: "optimize_toys.exe", Serve: challenge.Serve09},
-	10: {Method: "GET", Path: "sleighjacker.exe", Serve: challenge.Serve10},
+	2:  {Method: "GET", Path: "envelope", Serve: challenge.Serve02},
+	3:  {Method: "GET", Path: "elf_poetry.txt", FileBased: true, Serve: challenge.Serve03},
+	4:  {Method: "GET", Path: "workshop_remodel.jpg", FileBased: true, Serve: challenge.Serve04},
+	5:  {Path: "telemetry", Serve: challenge.Serve05},
+	6:  {Method: "GET", Path: "intercepted_signal.txt", FileBased: true, Serve: challenge.Serve06},
+	7:  {Method: "GET", Path: "packet_snowstorm.pcapng", FileBased: true, Serve: challenge.Serve07},
+	8:  {Method: "GET", Path: "elf_radio_log.txt", FileBased: true, Serve: challenge.Serve08},
+	9:  {Method: "GET", Path: "optimize_toys.exe", FileBased: true, Serve: challenge.Serve09},
+	10: {Method: "GET", Path: "sleighjacker.exe", FileBased: true, Serve: challenge.Serve10},
 }
 
 func init() {
@@ -66,7 +68,7 @@ func RegisterChallenges(mux *http.ServeMux) {
 				view.Error(w, base_templ.ErrorNotFound(), r.Context(), http.StatusNotFound)
 				return
 			}
-			if downloadRateLimiter.OnLimit(w, r, fmt.Sprintf("download:%d:%s", u.ID, r.URL.Path)) {
+			if lvl.FileBased && downloadRateLimiter.OnLimit(w, r, fmt.Sprintf("download:%d:%s", u.ID, r.URL.Path)) {
 				view.Error(w, base_templ.Error(base_templ.ErrorProps{
 					Message: "Download limit reached for this challenge. Please try again tomorrow.",
 					Status:  http.StatusTooManyRequests,

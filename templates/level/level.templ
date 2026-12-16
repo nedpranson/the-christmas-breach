@@ -20,7 +20,7 @@ templ Level(props LevelProps) {
 		Class: "pb-4 space-y-4",
 	}) {
 		<pre class="whitespace-pre-wrap wrap-break-words">
-			{ props.Story }
+			@templ.Raw(props.Story)
 		</pre>
 		if props.ShowLoginPrompt {
 			<p class="pt-4">

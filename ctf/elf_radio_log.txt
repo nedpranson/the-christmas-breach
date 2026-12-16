@@ -12,12 +12,10 @@ Recorder: Nix, night shift
 [23:41:30] PIP: Done. The box made another burst. It sounds like a tiny blender.
 [23:41:35] NIX: I'm putting “move cipher box away from cocoa” on the maintenance list.
 
-Captured burst A — 23:41:08 — calibration phrase
-Payload (hex):
+Captured burst A — 23:41:08 — calibration phrase:
 0000000000000000000000000000000000000000000000000000000000000000
 
-Captured burst B — 23:41:30 — sleigh override
-Payload (hex):
+Captured burst B — 23:41:30 — sleigh override:
 0000000000000000000000000000000000000000000000000000000000000000
 
 End of recovered recording.
