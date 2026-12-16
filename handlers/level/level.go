@@ -135,7 +135,7 @@ func LevelPost(w http.ResponseWriter, r *http.Request) {
 	if id < user.LevelCount {
 		feedback += fmt.Sprintf(` <a href="/level/%d" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">[ Continue to Level %d ]</a>`, id+1, id+1)
 	} else {
-		feedback = "That’s the right answer! You’ve saved Christmas, and the elves are already taking credit for your work. Merry Christmas, hero!"
+		feedback = "That's the right answer! You've saved Christmas! The elves are already taking credit for your work, and thanks to the NDA you signed with Santa, you can't even correct them. But deep down, we'll know. Merry Christmas, hero!"
 	}
 
 	view.Render(w, level_templ.Level(level_templ.LevelProps{
