@@ -18,7 +18,7 @@ var SleighJacker []byte
 var ElfRadioLog []byte
 
 const (
-	WorkshopRemodelOffset = 0x172
+	WorkshopRemodelOffset = 0x188
 	PacketSnowstormOffset = 0x2ecf9
 	OptimizeToysOffset    = 0x9fb0
 	SleighJackerOffset    = 0xa0d0

@@ -28,6 +28,7 @@ func Serve08(w http.ResponseWriter, r *http.Request, pass string) {
 	knownPlaintext := []byte("blue_cucumber_is_drinking_milk?!")
 	assert.Equal(user.LevelPasswordLen/2, len(knownPlaintext), "known plaintext must match the password byte length")
 
+	// todo: is it ok to use random pad?
 	pad := make([]byte, len(password))
 	if _, err := rand.Read(pad); err != nil {
 		slog.Error("failed to generate one-time pad", "err", err)
