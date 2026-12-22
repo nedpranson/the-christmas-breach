@@ -1,14 +1,13 @@
 package challenge
 
 import (
-	"crypto/rand"
 	"encoding/hex"
-	"log/slog"
 	"net/http"
 	"strconv"
 
 	"github.com/nedpranson/the-christmas-breach/core/assert"
 	"github.com/nedpranson/the-christmas-breach/core/user"
+	"github.com/nedpranson/the-christmas-breach/core/util"
 	"github.com/nedpranson/the-christmas-breach/ctf"
 )
 
@@ -28,13 +27,7 @@ func Serve08(w http.ResponseWriter, r *http.Request, pass string) {
 	knownPlaintext := []byte("blue_cucumber_is_drinking_milk?!")
 	assert.Equal(user.LevelPasswordLen/2, len(knownPlaintext), "known plaintext must match the password byte length")
 
-	// todo: is it ok to use random pad?
-	pad := make([]byte, len(password))
-	if _, err := rand.Read(pad); err != nil {
-		slog.Error("failed to generate one-time pad", "err", err)
-		http.Error(w, "Unable to prepare the intercepted log.", http.StatusInternalServerError)
-		return
-	}
+	pad := util.CryptoRandomBytes(len(password))
 
 	knownCiphertext := make([]byte, len(pad))
 	secretCiphertext := make([]byte, len(pad))

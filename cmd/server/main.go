@@ -18,6 +18,7 @@ import (
 	"github.com/nedpranson/the-christmas-breach/core/public"
 	"github.com/nedpranson/the-christmas-breach/core/settings"
 	"github.com/nedpranson/the-christmas-breach/core/util/view"
+	"github.com/nedpranson/the-christmas-breach/handlers/about"
 	"github.com/nedpranson/the-christmas-breach/handlers/auth"
 	"github.com/nedpranson/the-christmas-breach/handlers/home"
 	"github.com/nedpranson/the-christmas-breach/handlers/level"
@@ -75,6 +76,7 @@ func run() int {
 	})
 
 	mux.HandleFunc("GET /{$}", home.Home)
+	mux.HandleFunc("GET /about", about.About)
 	mux.HandleFunc("GET /log-in", auth.LogIn)
 	mux.HandleFunc("GET /sign-up", auth.SignUp)
 	mux.HandleFunc("GET /level/{id}", level.Level)

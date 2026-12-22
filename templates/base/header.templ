@@ -14,14 +14,7 @@ templ Header() {
             </a>
         </div>
         <div class="flex min-w-0 gap-2">
-            if p == nil {
-                <a
-                    href="/log-in"
-                    class="shrink-0 outline-none hover:text-selection-primary focus:text-selection-primary"
-                >
-                    [ Log In ]
-                </a>
-            } else {
+            if p != nil {
                 <div
                     class="flex min-w-0"
                     title={ p.Username }
@@ -30,6 +23,21 @@ templ Header() {
                     <span class="min-w-0 truncate">{ p.Username }</span>
                     <span class="shrink-0">&nbsp;]</span>
                 </div>
+            }
+            <a
+                href="/about"
+                class="shrink-0 outline-none hover:text-selection-primary focus:text-selection-primary"
+            >
+                [ About ]
+            </a>
+            if p == nil {
+                <a
+                    href="/log-in"
+                    class="shrink-0 outline-none hover:text-selection-primary focus:text-selection-primary"
+                >
+                    [ Log In ]
+                </a>
+            } else {
                 <form method="POST" action="/log-out" class="shrink-0">
                     <button
                         type="submit"

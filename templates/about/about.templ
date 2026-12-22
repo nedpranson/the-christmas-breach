@@ -1,0 +1,36 @@
+package about
+
+import "github.com/nedpranson/the-christmas-breach/templates/base"
+
+templ About() {
+	@base.Layout(base.LayoutProps{
+		Title: "About - The Christmas Breach",
+		Class: "pb-4 space-y-4",
+	}) {
+		<p>
+			Hi! We're Arnas Augys and Nedas Pranskūnas, the people behind this project.
+		</p>
+		<p>
+			The Christmas Breach was inspired by <a href="https://adventofcode.com/" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">Advent of Code</a>,
+			combining problem-solving, information security, and a little bit of storytelling
+			into an interactive experience.
+		</p>
+		<p>
+			This project was developed in 2026 as a university assignment for Fundamentals of
+			Information Systems and Cybersecurity, taught by Kęstutis Driaunys at Vilnius
+			University Kaunas Faculty (VU KnF).
+		</p>
+		<p>
+			If you'd like to get in touch, you can reach us at
+			<a href="mailto:arnas.augys@knf.stud.vu.lt" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">arnas.augys@knf.stud.vu.lt</a> or
+			<a href="mailto:nedas.pranskunas@knf.stud.vu.lt" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">nedas.pranskunas@knf.stud.vu.lt</a>.
+		</p>
+		<p>
+			The entire project is free and open source. You can find the source code on
+			<a href="https://github.com/nedpranson/the-christmas-breach/" class="text-primary outline-none hover:text-selection-primary focus:text-selection-primary">GitHub</a>.
+		</p>
+		<p>
+			Thanks for stopping by!
+		</p>
+	}
+}
